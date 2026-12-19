@@ -1,14 +1,13 @@
 package main
 
-import (
-	"time"
-)
-
 // Batas maksimum ukuran input untuk eksekusi rekursif naif
-const BatasRekursif = 15
+const BatasRekursif = 27
 
 // Batas maksimum ukuran prefiks DNA yang didukung tabelDP
 const BatasIteratif = 10000
+
+// Cop adalah konstanta waktu eksekusi 1 operasi dasar dalam mikrosekon (10^-3 µs)
+const Cop = 0.001
 
 // TitikUji menyimpan hasil pengukuran empiris untuk satu pasangan ukuran (n, m)
 type TitikUji struct {
@@ -68,9 +67,7 @@ func hitungPersenMirip(panjangLCS, n, m int) float64 {
 
 func ukurSatuTitik(s1, s2 string, n, m int, modeAlgo string) TitikUji {
 	var titik TitikUji
-	var mulai time.Time
-	var durasiNs int64
-	var hasilIter, hasilRek, ulang, jumlahUlang int
+	var hasilIter, hasilRek int
 	var jalankanIter, jalankanRek bool
 
 	titik.UkuranN = n
@@ -79,43 +76,31 @@ func ukurSatuTitik(s1, s2 string, n, m int, modeAlgo string) TitikUji {
 	jalankanIter = (modeAlgo == "keduanya" || modeAlgo == "iteratif")
 	jalankanRek = (modeAlgo == "keduanya" || modeAlgo == "rekursif")
 
-	// 1. Pengukuran Algoritma Iteratif (Dynamic Programming)
+	// 1. Pengukuran Algoritma Iteratif (Dynamic Programming): T(n,m) = C(n,m) * Cop
 	if jalankanIter {
-		if n <= 100 && m <= 100 {
-			jumlahUlang = 40
-		} else {
-			jumlahUlang = 1
-		}
-
-		mulai = time.Now()
-		for ulang = 0; ulang < jumlahUlang; ulang++ {
-			hasilIter = lcsIteratif(s1, s2, n, m)
-		}
-		durasiNs = time.Since(mulai).Nanoseconds()
+		hasilIter = lcsIteratif(s1, s2, n, m)
 
 		titik.IteratifDijalankan = true
 		titik.OperasiIteratif = jumlahOperasi
-		titik.WaktuIteratifUs = (float64(durasiNs) / float64(jumlahUlang)) / 1000.0
+		titik.WaktuIteratifUs = float64(jumlahOperasi) * Cop
 		titik.StatusIter = "selesai"
 	} else {
 		titik.IteratifDijalankan = false
 		titik.StatusIter = "tidak dipilih"
 	}
 
-	// 2. Pengukuran Algoritma Rekursif Naif (Top-Down)
+	// 2. Pengukuran Algoritma Rekursif Naif (Top-Down): T(n,m) = C(n,m) * Cop
 	if jalankanRek {
 		if n <= BatasRekursif && m <= BatasRekursif {
 			jumlahOperasi = 0
 			jumlahPanggilan = 0
 
-			mulai = time.Now()
 			hasilRek = lcsRekursif(s1, s2, n, m)
-			durasiNs = time.Since(mulai).Nanoseconds()
 
 			titik.RekursifDijalankan = true
-			titik.WaktuRekursifUs = float64(durasiNs) / 1000.0
 			titik.OperasiRekursif = jumlahOperasi
 			titik.PanggilanRekursif = jumlahPanggilan
+			titik.WaktuRekursifUs = float64(jumlahOperasi) * Cop
 			titik.StatusRek = "selesai"
 		} else {
 			titik.RekursifDijalankan = false

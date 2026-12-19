@@ -1233,7 +1233,7 @@
       }
     }
 
-    function renderRingkasanAkhir(data) {
+   function renderRingkasanAkhir(data) {
       const t = data.titikAkhir;
       document.getElementById("subJudulHasil").textContent =
         data.judulUji + " (n = " + formatAngka(t.ukuranN) + ", m = " + formatAngka(t.ukuranM) + ")";
@@ -1252,7 +1252,7 @@
       }
 
       if (t.iteratifDijalankan) {
-        document.getElementById("sumWaktuIter").textContent = formatDesimal(t.waktuIteratifUs, 2) + " \u00B5s";
+        document.getElementById("sumWaktuIter").textContent = formatDesimal(t.waktuIteratifUs, 3) + " \u00B5s";
         document.getElementById("sumOpIter").textContent = "Operasi: " + formatAngka(t.operasiIteratif);
       } else {
         document.getElementById("sumWaktuIter").textContent = "-";
@@ -1260,7 +1260,7 @@
       }
 
       if (t.rekursifDijalankan) {
-        document.getElementById("sumWaktuRek").textContent = formatDesimal(t.waktuRekursifUs, 2) + " \u00B5s";
+        document.getElementById("sumWaktuRek").textContent = formatDesimal(t.waktuRekursifUs, 3) + " \u00B5s";
         document.getElementById("sumOpRek").textContent =
           "Operasi: " + formatAngka(t.operasiRekursif) + " (" + formatAngka(t.panggilanRekursif) + " pgl)";
       } else if (t.statusRek === "dilewati") {
@@ -1281,8 +1281,8 @@
       gambarSatuGrafik(
         "chartWaktu",
         dataTitikTerakhir,
-        (d) => (d.iteratifDijalankan ? Math.max(0.05, d.waktuIteratifUs) : null),
-        (d) => (d.rekursifDijalankan ? Math.max(0.05, d.waktuRekursifUs) : null),
+        (d) => (d.iteratifDijalankan ? Math.max(0.001, d.waktuIteratifUs) : null),
+        (d) => (d.rekursifDijalankan ? Math.max(0.001, d.waktuRekursifUs) : null),
         logWaktu,
         stateGrafikWaktu
       );
@@ -1398,7 +1398,7 @@
         let labelY;
         if (tv >= 1000000) labelY = (tv / 1000000).toFixed(1) + "jt";
         else if (tv >= 1000) labelY = (tv / 1000).toFixed(tv >= 10000 ? 0 : 1) + "rb";
-        else if (tv >= 1 || tv === 0) labelY = Number(tv.toFixed(1)).toString();
+        else if (tv >= 0.001 || tv === 0) labelY = Number(tv.toFixed(3)).toString();
         else labelY = tv.toExponential(0);
 
         ctx.fillText(labelY, padLeft - 7, py);
@@ -1522,10 +1522,10 @@
         const d = terdekat.data;
         const satuan = isWaktu ? " \u00B5s" : " op";
         const teksIter = terdekat.valIter !== null
-          ? (isWaktu ? formatDesimal(d.waktuIteratifUs, 2) : formatAngka(d.operasiIteratif)) + satuan
+          ? (isWaktu ? formatDesimal(d.waktuIteratifUs, 3) : formatAngka(d.operasiIteratif)) + satuan
           : "-";
         const teksRek = terdekat.valRek !== null
-          ? (isWaktu ? formatDesimal(d.waktuRekursifUs, 2) : formatAngka(d.operasiRekursif)) + satuan
+          ? (isWaktu ? formatDesimal(d.waktuRekursifUs, 3) : formatAngka(d.operasiRekursif)) + satuan
           : (d.statusRek === "dilewati" ? "dilewati" : "-");
 
         tip.innerHTML =
@@ -1558,12 +1558,12 @@
 
         let teksIter = "-";
         if (d.iteratifDijalankan) {
-          teksIter = formatAngka(d.operasiIteratif) + " op (" + formatDesimal(d.waktuIteratifUs, 2) + " \u00B5s)";
+          teksIter = formatAngka(d.operasiIteratif) + " op (" + formatDesimal(d.waktuIteratifUs, 3) + " \u00B5s)";
         }
 
         let teksRek = "-";
         if (d.rekursifDijalankan) {
-          teksRek = formatAngka(d.operasiRekursif) + " op (" + formatDesimal(d.waktuRekursifUs, 2) + " \u00B5s)";
+          teksRek = formatAngka(d.operasiRekursif) + " op (" + formatDesimal(d.waktuRekursifUs, 3) + " \u00B5s)";
         } else if (d.statusRek === "dilewati") {
           teksRek = '<span class="badge-skip">dilewati</span>';
         }

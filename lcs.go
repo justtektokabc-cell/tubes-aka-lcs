@@ -7,6 +7,9 @@ var tabelDP tabel
 var jumlahOperasi int
 var jumlahPanggilan int
 
+
+
+
 func lcsIteratif(s1, s2 string, n, m int) int {
 	var i, j int
 	jumlahOperasi = 0

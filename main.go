@@ -180,10 +180,10 @@ func main() {
 	http.HandleFunc("/penjajaran", handlerPenjajaran)
 
 	fmt.Println("Server Web Tubes AKA (LCS DNA) berjalan!")
-	fmt.Println("Akses di laptop ini : http://localhost:8081")
-	fmt.Println("Akses dari device lain (1 Wi-Fi): http://<IP-LAPTOP-ANDA>:8081")
+	fmt.Println("Akses di laptop ini : http://localhost:8084")
+	fmt.Println("Akses dari device lain (1 Wi-Fi): http://<IP-LAPTOP-ANDA>:8084")
 
-	err := http.ListenAndServe(":8081", nil)
+	err := http.ListenAndServe(":8084", nil)
 	if err != nil {
 		fmt.Println("Gagal menjalankan server HTTP:", err)
 	}

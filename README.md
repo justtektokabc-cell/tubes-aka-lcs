@@ -2,8 +2,6 @@
 
 Proyek Tugas Besar mata kuliah **Analisis Kompleksitas Algoritma (AKA)** untuk implementasi, penjajaran sekuens, dan benchmark algoritma **Longest Common Subsequence (LCS)** menggunakan bahasa **Go** dengan antarmuka web statis.
 
-> **Status:** Versi awal (*in progress*) — akan diperbarui ke versi final.
-
 ## Identitas Anggota
 - **Nama / NIM:** Hanif Bajri (`103012500015`) dan Fauzan Rizky Fernanda (`103012500004`)
 - **Kelas:** IF-49-10
