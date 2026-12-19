@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Kompleksitas Algoritma — LCS Sekuens DNA</title>
+  <style>
+    :root {
+      --bg-page: #F6EFE3;
+      --bg-card: #FBF7EF;
+      --border: #E3D5BC;
+      --text-main: #2B1B17;
+      --text-sub: #6B5648;
+      --maroon: #7A1E2B;
+      --maroon-hover: #5E1622;
+      --gold: #B7791F;
+      --highlight: #F2D98A;
+      --cream-text: #F6EFE3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 44px;
+    }
+
+    h1, h2, h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    header {
+      background-color: var(--maroon);
+      color: var(--cream-text);
+      padding: 20px 28px;
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 2px 8px rgba(43, 27, 23, 0.14);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.2px;
+      margin-bottom: 4px;
+      color: var(--cream-text);
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #EFE3CE;
+    }
+
+    .workspace {
+      max-width: 1360px;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    aside,
+    section {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(43, 27, 23, 0.05);
+      margin-bottom: 18px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      color: var(--maroon);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: flex;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background-color: var(--maroon);
+      color: var(--cream-text);
+      box-shadow: 0 1px 3px rgba(43, 27, 23, 0.16);
+    }
+
+    .segmented-small button {
+      font-size: 0.78rem;
+      padding: 6px 6px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    select, input[type="number"], textarea {
+      width: 100%;
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84rem;
+      resize: vertical;
+      min-height: 74px;
+      line-height: 1.4;
+    }
+
+    select:focus, input[type="number"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(122, 30, 43, 0.14);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dataset-pill-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .dataset-pill-box strong {
+      color: var(--text-main);
+    }
+
+    .example-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .btn-outline {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background-color: #EFE5D3;
+    }
+
+    .btn-run {
+      width: 100%;
+      background-color: var(--maroon);
+      color: var(--cream-text);
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-run:hover {
+      background-color: var(--maroon-hover);
+    }
+
+    .btn-run:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 0.83rem;
+      border: 1px solid var(--border);
+      background-color: var(--bg-page);
+      color: var(--text-sub);
+    }
+
+    .status-box.error {
+      background-color: #FDECEA;
+      border-color: #D9827B;
+      color: #7A1E2B;
+      font-weight: 600;
+    }
+
+    .status-box.warn {
+      background-color: #FDF6E2;
+      border-color: var(--gold);
+      color: #6E470B;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--maroon);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .stat-card.gold {
+      border-top-color: var(--gold);
+    }
+
+    .stat-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      letter-spacing: 0.3px;
+    }
+
+    .stat-val {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 3px 0;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    /* Grafik High-DPI Canvas */
+    .charts-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .chart-panel {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-header h3 {
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .legend-line-iter {
+      display: inline-block;
+      width: 22px;
+      height: 0;
+      border-top: 2.5px solid var(--maroon);
+      position: relative;
+    }
+
+    .legend-line-iter::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--maroon);
+      top: -4.5px;
+      left: 7.5px;
+    }
+
+    .legend-line-rek {
+      display: inline-block;
+      width: 22px;
+      height: 0;
+      border-top: 2.5px dashed var(--gold);
+      position: relative;
+    }
+
+    .legend-line-rek::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background-color: var(--gold);
+      top: -4.5px;
+      left: 7.5px;
+    }
+
+    .toggle-log {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.79rem;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .canvas-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .chart-tooltip {
+      display: none;
+      position: absolute;
+      background-color: var(--bg-card);
+      border: 1px solid var(--maroon);
+      color: var(--text-main);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(43, 27, 23, 0.16);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* Tabel Hasil Per-n */
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--maroon) var(--bg-page);
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      height: 9px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: var(--bg-page);
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: var(--maroon);
+      border-radius: 999px;
+      border: 2px solid var(--bg-page);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background-color: #FFFFFF;
+    }
+
+    th {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-weight: 700;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    td.center {
+      text-align: center;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #FCF9F4;
+    }
+
+    .badge-sama {
+      display: inline-block;
+      background-color: #E6F4EA;
+      color: #1E5E32;
+      border: 1px solid #B7DFC2;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+    }
+
+    .badge-beda {
+      display: inline-block;
+      background-color: #FDECEA;
+      color: #7A1E2B;
+      border: 1px solid #E2A39D;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+    }
+
+    .badge-skip {
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    /* Penampil Penjajaran Geser Kiri-Kanan */
+    .align-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .align-k-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .align-k-group input {
+      width: 78px;
+      padding: 5px 8px;
+    }
+
+    .btn-small {
+      background-color: var(--maroon);
+      color: var(--cream-text);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background-color: var(--maroon-hover);
+    }
+
+    .align-meta {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .align-meta strong {
+      color: var(--maroon);
+    }
+
+    .align-note {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .align-viewport {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px 8px 0 0;
+      background-color: #FFFFFF;
+      scrollbar-width: none;
+    }
+
+    .align-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .align-slider-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      padding: 9px 12px;
+      max-width: 100%;
+    }
+
+    .btn-slide-step {
+      background-color: var(--bg-card);
+      color: var(--maroon);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-slide-step:hover {
+      background-color: var(--maroon);
+      color: var(--cream-text);
+      border-color: var(--maroon);
+    }
+
+    .align-slider-bar input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .align-slider-bar input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--maroon);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 4px rgba(43, 27, 23, 0.3);
+      cursor: pointer;
+    }
+
+    .align-slider-bar input[type="range"]::-webkit-slider-thumb:hover {
+      background: var(--maroon-hover);
+    }
+
+    .align-slider-bar input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--maroon);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 4px rgba(43, 27, 23, 0.3);
+      cursor: pointer;
+    }
+
+    .align-slider-info {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--maroon);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .align-grid {
+      display: inline-grid;
+      grid-template-columns: max-content max-content;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-weight: 700;
+      padding: 5px 12px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid #EFE6D6;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .sticky-col.ruler-label {
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-bottom: 1px solid #EFE6D6;
+      white-space: nowrap;
+    }
+
+    .track-row.ruler-row {
+      background-color: #FAF5EB;
+      color: var(--text-sub);
+      font-size: 0.74rem;
+      padding-top: 5px;
+      padding-bottom: 4px;
+    }
+
+    .cell {
+      display: inline-block;
+      width: 16px;
+      text-align: center;
+      border-radius: 3px;
+      line-height: 1.35;
+    }
+
+    .cell.match {
+      background-color: var(--highlight);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .cell.mismatch {
+      color: var(--text-sub);
+      opacity: 0.52;
+    }
+
+    .cell.pipe {
+      color: var(--maroon);
+      font-weight: 700;
+    }
+
+    .cell.ruler-tick {
+      position: relative;
+      overflow: visible;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Analisis Kompleksitas Algoritma — Longest Common Subsequence (LCS)</h1>
+    <p>Perbandingan Empiris Pendekatan Iteratif (Dynamic Programming) vs Rekursif pada Sekuens DNA</p>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL KIRI: KONTROL -->
+    <aside>
+      <div class="card">
+        <h2 class="card-title">Kontrol</h2>
+
+        <div class="segmented" role="tablist" aria-label="Pilih Mode Input">
+          <button type="button" id="tabGenetik" class="active" onclick="ubahModeInput('genetik')">Data Genetik</button>
+          <button type="button" id="tabManual" onclick="ubahModeInput('manual')">Input Manual</button>
+        </div>
+
+        <div id="panelGenetik">
+          <div class="field">
+            <label for="pasangan">Bandingkan apa</label>
+            <select id="pasangan" onchange="perbaruiPetunjukPanjang()">
+              <option value="hd">Manusia vs Anjing</option>
+              <option value="hc" selected>Manusia vs Simpanse</option>
+              <option value="cd">Anjing vs Simpanse</option>
+            </select>
+          </div>
+
+          <div class="dataset-pill-box" id="infoPanjangDataset">
+            Memuat panjang dataset DNA...
+          </div>
+        </div>
+
+        <div id="panelManual" class="hidden">
+          <div class="example-btns">
+            <button type="button" class="btn-outline" onclick="isiContohIdentik()">
+              Isi contoh identik
+            </button>
+            <button type="button" class="btn-outline" onclick="isiContohTerburuk()">
+              Isi contoh terburuk (semua A vs semua T)
+            </button>
+          </div>
+
+          <div class="field">
+            <label for="s1Manual">Sekuens DNA Pertama (A / C / G / T)</label>
+            <textarea id="s1Manual" placeholder="Contoh: ACGTACGTACGT..." oninput="bersihkanTextarea(this)"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="s2Manual">Sekuens DNA Kedua (A / C / G / T)</label>
+            <textarea id="s2Manual" placeholder="Contoh: ACGTACGTACGT..." oninput="bersihkanTextarea(this)"></textarea>
+          </div>
+
+          <div id="peringatanManual" class="status-box warn hidden"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="inputN">Panjang n (DNA 1)</label>
+            <input type="number" id="inputN" value="15" min="1" max="10000" />
+            <div class="hint" id="hintN">n huruf pertama DNA 1</div>
+          </div>
+          <div class="field">
+            <label for="inputM">Panjang m (DNA 2)</label>
+            <input type="number" id="inputM" value="15" min="1" max="10000" />
+            <div class="hint" id="hintM">m huruf pertama DNA 2</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Pilihan algoritma</label>
+          <div class="segmented segmented-small" role="radiogroup" aria-label="Pilihan Algoritma">
+            <button type="button" id="algoKeduanya" class="active" onclick="ubahModeAlgo('keduanya')">Bandingkan keduanya</button>
+            <button type="button" id="algoIteratif" onclick="ubahModeAlgo('iteratif')">Iteratif saja</button>
+            <button type="button" id="algoRekursif" onclick="ubahModeAlgo('rekursif')">Rekursif saja</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnJalankan" class="btn-run" onclick="jalankanSemua()">Jalankan</button>
+
+        <div id="statusBox" class="status-box">
+          Siap dijalankan. Klik <strong>Jalankan</strong> untuk menghitung LCS per-n dan menampilkan penjajaran.
+        </div>
+      </div>
+    </aside>
+
+    <!-- PANEL KANAN: HASIL -->
+    <section>
+      <div class="card">
+        <h2 class="card-title">
+          <span>Hasil — Ringkasan Ukuran Terakhir</span>
+          <span id="subJudulHasil" style="font-family: inherit; font-size: 0.83rem; font-weight: 600; color: var(--text-sub);">Belum dijalankan</span>
+        </h2>
+
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Panjang LCS</div>
+            <div class="stat-val" id="sumLCS">-</div>
+            <div class="stat-sub" id="sumUkuran">Ukuran akhir: -</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Kemiripan</div>
+            <div class="stat-val" id="sumMirip">-</div>
+            <div class="stat-sub">LCS / min(n, m)</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Jarak Mutasi</div>
+            <div class="stat-val" id="sumMutasi">-</div>
+            <div class="stat-sub">(n &minus; LCS) + (m &minus; LCS)</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Iteratif (DP)</div>
+            <div class="stat-val" id="sumWaktuIter">-</div>
+            <div class="stat-sub" id="sumOpIter">Operasi: -</div>
+          </div>
+
+          <div class="stat-card gold">
+            <div class="stat-label">Rekursif Naif</div>
+            <div class="stat-val" id="sumWaktuRek">-</div>
+            <div class="stat-sub" id="sumOpRek">Operasi: -</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik 1 & Grafik 2 -->
+      <div class="card">
+        <h2 class="card-title">Kurva Pertumbuhan Empiris per-n</h2>
+
+        <div class="charts-row">
+          <div class="chart-panel">
+            <div class="chart-header">
+              <h3>Grafik 1: Waktu Eksekusi per-n (&mu;s)</h3>
+              <label class="toggle-log">
+                <input type="checkbox" id="chkLogWaktu" onchange="gambarUlangGrafik()" />
+                Skala log
+              </label>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-line-iter"></span> Iteratif (DP)</span>
+              <span class="legend-item"><span class="legend-line-rek"></span> Rekursif Naif</span>
+            </div>
+            <div class="canvas-box" id="boxChartWaktu">
+              <canvas id="chartWaktu"></canvas>
+              <div class="chart-tooltip" id="tipChartWaktu"></div>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-header">
+              <h3>Grafik 2: Jumlah Operasi per-n</h3>
+              <label class="toggle-log">
+                <input type="checkbox" id="chkLogOperasi" checked onchange="gambarUlangGrafik()" />
+                Skala log
+              </label>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-line-iter"></span> Iteratif (DP)</span>
+              <span class="legend-item"><span class="legend-line-rek"></span> Rekursif Naif</span>
+            </div>
+            <div class="canvas-box" id="boxChartOperasi">
+              <canvas id="chartOperasi"></canvas>
+              <div class="chart-tooltip" id="tipChartOperasi"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Penampil Penjajaran Geser Kiri-Kanan -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Penampil Penjajaran Sekuens DNA</span>
+          <div class="segmented segmented-small" style="margin-bottom: 0; width: 250px;">
+            <button type="button" id="btnModePosisi" class="active" onclick="ubahModePenjajaran('posisi')">Sejajar posisi</button>
+            <button type="button" id="btnModeLCS" onclick="ubahModePenjajaran('lcs')">Anggota LCS</button>
+          </div>
+        </h2>
+
+        <div class="align-toolbar">
+          <div class="align-k-group">
+            <label for="inputK"><strong>K karakter pertama:</strong></label>
+            <input type="number" id="inputK" value="100" min="1" max="300" />
+            <button type="button" class="btn-small" onclick="muatPenjajaran()">Perbarui K</button>
+          </div>
+          <span class="hint">Gunakan slide bar di bawah tabel untuk menggeser posisi basa</span>
+        </div>
+
+        <div class="align-meta">
+          <div id="teksStatPenjajaran">Cocok sejajar: - dari - (-%)</div>
+          <div class="align-note" id="catatanPenjajaran">
+            Catatan: Penjajaran posisi membandingkan indeks ke-i secara langsung tanpa pergeseran celah (gap), sehingga BERBEDA dari nilai LCS.
+          </div>
+        </div>
+
+        <div class="align-viewport" id="alignViewport" onscroll="sinkronSliderDariScroll()">
+          <div class="align-grid" id="gridPenjajaran">
+            <div class="sticky-col ruler-label">Posisi</div>
+            <div class="track-row ruler-row">Belum ada data penjajaran.</div>
+          </div>
+        </div>
+
+        <div class="align-slider-bar">
+          <button type="button" class="btn-slide-step" title="Geser ke kiri" onclick="langkahSlider(-160)">&#9664;</button>
+          <input
+            type="range"
+            id="alignSlideBar"
+            min="0"
+            max="0"
+            value="0"
+            aria-label="Geser posisi penjajaran DNA secara horizontal"
+            oninput="geserTabelDariSlider(this.value)"
+          />
+          <button type="button" class="btn-slide-step" title="Geser ke kanan" onclick="langkahSlider(160)">&#9654;</button>
+          <span class="align-slider-info" id="alignSlideInfo">Kolom 1–100 dari 100</span>
+        </div>
+      </div>
+
+      <!-- Tabel Perbandingan per-n -->
+      <div class="card">
+        <h2 class="card-title">Tabel Data Pengukuran per-n</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>n</th>
+                <th>m</th>
+                <th>LCS</th>
+                <th>Kemiripan</th>
+                <th>Jarak Mutasi</th>
+                <th>Operasi + Waktu Iteratif</th>
+                <th>Operasi + Waktu Rekursif</th>
+                <th>Cek</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHasil">
+              <tr>
+                <td colspan="8" class="center" style="color: var(--text-sub); padding: 14px;">
+                  Klik tombol <strong>Jalankan</strong> pada panel Kontrol untuk melihat tabel hasil.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let modeInputSaatIni = "genetik";
+    let modeAlgoSaatIni = "keduanya";
+    let modePenjajaranSaatIni = "posisi";
+
+    let infoDataset = {
+      panjangHuman: 0,
+      panjangChimpanzee: 0,
+      panjangDog: 0
+    };
+
+    let dataTitikTerakhir = [];
+    let dataPenjajaranTerakhir = null;
+
+    let stateGrafikWaktu = { points: [] };
+    let stateGrafikOperasi = { points: [] };
+
+    window.addEventListener("DOMContentLoaded", async function () {
+      pasangEventHoverGrafik("chartWaktu", "tipChartWaktu", stateGrafikWaktu, true);
+      pasangEventHoverGrafik("chartOperasi", "tipChartOperasi", stateGrafikOperasi, false);
+
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(function () {
+          gambarUlangGrafik();
+        });
+        ro.observe(document.getElementById("boxChartWaktu"));
+        ro.observe(document.getElementById("boxChartOperasi"));
+      }
+      window.addEventListener("resize", function () {
+        gambarUlangGrafik();
+        perbaruiRentangSlideBar();
+      });
+
+      await muatInfoDataset();
+      jalankanSemua();
+    });
+
+    function formatAngka(num) {
+      return Number(num).toLocaleString("id-ID");
+    }
+
+    function formatDesimal(num, digit) {
+      return Number(num).toLocaleString("id-ID", {
+        minimumFractionDigits: digit,
+        maximumFractionDigits: digit
+      });
+    }
+
+    function setStatus(pesan, isError) {
+      const box = document.getElementById("statusBox");
+      box.innerHTML = pesan;
+      if (isError) {
+        box.classList.add("error");
+      } else {
+        box.classList.remove("error");
+      }
+    }
+
+    async function muatInfoDataset() {
+      try {
+        const res = await fetch("/info");
+        infoDataset = await res.json();
+        perbaruiPetunjukPanjang();
+      } catch (err) {
+        setStatus("Gagal memuat info dataset dari server: " + err.message, true);
+      }
+    }
+
+    function perbaruiPetunjukPanjang() {
+      const pasangan = document.getElementById("pasangan").value;
+      const box = document.getElementById("infoPanjangDataset");
+      const hintN = document.getElementById("hintN");
+      const hintM = document.getElementById("hintM");
+
+      let nama1 = "Manusia", len1 = infoDataset.panjangHuman;
+      let nama2 = "Simpanse", len2 = infoDataset.panjangChimpanzee;
+
+      if (pasangan === "hd") {
+        nama1 = "Manusia"; len1 = infoDataset.panjangHuman;
+        nama2 = "Anjing"; len2 = infoDataset.panjangDog;
+      } else if (pasangan === "cd") {
+        nama1 = "Anjing"; len1 = infoDataset.panjangDog;
+        nama2 = "Simpanse"; len2 = infoDataset.panjangChimpanzee;
+      }
+
+      box.innerHTML =
+        "<strong>Panjang total tersedia:</strong><br>" +
+        nama1 + ": <strong>" + formatAngka(len1) + "</strong> basa &bull; " +
+        nama2 + ": <strong>" + formatAngka(len2) + "</strong> basa";
+
+      if (modeInputSaatIni === "genetik") {
+        hintN.textContent = "Maks: " + formatAngka(Math.min(len1, 10000));
+        hintM.textContent = "Maks: " + formatAngka(Math.min(len2, 10000));
+      } else {
+        hintN.textContent = "Opsional (kosong = semua)";
+        hintM.textContent = "Opsional (kosong = semua)";
+      }
+    }
+
+    function ubahModeInput(mode) {
+      modeInputSaatIni = mode;
+      document.getElementById("tabGenetik").classList.toggle("active", mode === "genetik");
+      document.getElementById("tabManual").classList.toggle("active", mode === "manual");
+
+      document.getElementById("panelGenetik").classList.toggle("hidden", mode !== "genetik");
+      document.getElementById("panelManual").classList.toggle("hidden", mode !== "manual");
+
+      if (mode === "manual") {
+        document.getElementById("inputN").value = "";
+        document.getElementById("inputM").value = "";
+        document.getElementById("inputN").placeholder = "Seluruh DNA 1";
+        document.getElementById("inputM").placeholder = "Seluruh DNA 2";
+      } else {
+        document.getElementById("inputN").value = "15";
+        document.getElementById("inputM").value = "15";
+        document.getElementById("inputN").placeholder = "";
+        document.getElementById("inputM").placeholder = "";
+      }
+      perbaruiPetunjukPanjang();
+    }
+
+    function bersihkanTextarea(el) {
+      const asli = el.value;
+      const kapital = asli.toUpperCase();
+      const bersih = kapital.replace(/[^ACGT]/g, "");
+      const warnBox = document.getElementById("peringatanManual");
+
+      if (asli !== bersih) {
+        el.value = bersih;
+        const jumlahDibuang = asli.length - bersih.length;
+        warnBox.textContent =
+          "Peringatan: " + jumlahDibuang + " karakter selain A, C, G, T otomatis dihapus dan huruf diubah ke kapital.";
+        warnBox.classList.remove("hidden");
+      } else {
+        warnBox.classList.add("hidden");
+      }
+    }
+
+    function isiContohIdentik() {
+      const contoh = "ACGTAGCTAGCTAGCATCGATCGTAGCTAGCATCGATCGTAGCTAGCTAG";
+      document.getElementById("s1Manual").value = contoh;
+      document.getElementById("s2Manual").value = contoh;
+      document.getElementById("inputN").value = "15";
+      document.getElementById("inputM").value = "15";
+      document.getElementById("peringatanManual").classList.add("hidden");
+      setStatus("Contoh identik (50 basa) diisikan. Klik <strong>Jalankan</strong>.", false);
+    }
+
+    function isiContohTerburuk() {
+      document.getElementById("s1Manual").value = "AAAAAAAAAAAAAAAA";
+      document.getElementById("s2Manual").value = "TTTTTTTTTTTTTTTT";
+      document.getElementById("inputN").value = "15";
+      document.getElementById("inputM").value = "15";
+      document.getElementById("peringatanManual").classList.add("hidden");
+      setStatus("Contoh kasus terburuk (16 huruf A vs 16 huruf T, LCS = 0) diisikan. Klik <strong>Jalankan</strong>.", false);
+    }
+
+    function ubahModeAlgo(mode) {
+      modeAlgoSaatIni = mode;
+      document.getElementById("algoKeduanya").classList.toggle("active", mode === "keduanya");
+      document.getElementById("algoIteratif").classList.toggle("active", mode === "iteratif");
+      document.getElementById("algoRekursif").classList.toggle("active", mode === "rekursif");
+    }
+
+    async function jalankanSemua() {
+      const btn = document.getElementById("btnJalankan");
+      btn.disabled = true;
+      setStatus("Sedang menjalankan pengujian per-n di server Go...", false);
+
+      const pasangan = document.getElementById("pasangan").value;
+      const s1Manual = document.getElementById("s1Manual").value;
+      const s2Manual = document.getElementById("s2Manual").value;
+      const nVal = document.getElementById("inputN").value.trim();
+      const mVal = document.getElementById("inputM").value.trim();
+
+      const body = new URLSearchParams();
+      body.append("modeInput", modeInputSaatIni);
+      body.append("pasangan", pasangan);
+      body.append("s1Manual", s1Manual);
+      body.append("s2Manual", s2Manual);
+      body.append("n", nVal);
+      body.append("m", mVal);
+      body.append("modeAlgo", modeAlgoSaatIni);
+
+      try {
+        const res = await fetch("/hitung", {
+          method: "POST",
+          body: body
+        });
+        const data = await res.json();
+
+        if (!data.berhasil) {
+          setStatus(data.pesanError, true);
+          btn.disabled = false;
+          return;
+        }
+
+        dataTitikTerakhir = data.daftarTitik || [];
+        renderRingkasanAkhir(data);
+        renderTabelHasil(dataTitikTerakhir);
+        gambarUlangGrafik();
+
+        await muatPenjajaran();
+
+        setStatus(
+          "Selesai menjalankan <strong>" + dataTitikTerakhir.length + " titik ukuran</strong> hingga n = " +
+          formatAngka(data.titikAkhir.ukuranN) + ", m = " + formatAngka(data.titikAkhir.ukuranM) + ".",
+          false
+        );
+      } catch (err) {
+        setStatus("Terjadi kesalahan koneksi ke server Go: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderRingkasanAkhir(data) {
+      const t = data.titikAkhir;
+      document.getElementById("subJudulHasil").textContent =
+        data.judulUji + " (n = " + formatAngka(t.ukuranN) + ", m = " + formatAngka(t.ukuranM) + ")";
+
+      document.getElementById("sumUkuran").textContent =
+        "Ukuran akhir: n=" + formatAngka(t.ukuranN) + ", m=" + formatAngka(t.ukuranM);
+
+      if (t.adaLCS) {
+        document.getElementById("sumLCS").textContent = formatAngka(t.panjangLCS) + " basa";
+        document.getElementById("sumMirip").textContent = formatDesimal(t.persenMirip, 2) + "%";
+        document.getElementById("sumMutasi").textContent = formatAngka(t.jarakMutasi);
+      } else {
+        document.getElementById("sumLCS").textContent = "Dilewati";
+        document.getElementById("sumMirip").textContent = "-";
+        document.getElementById("sumMutasi").textContent = "-";
+      }
+
+      if (t.iteratifDijalankan) {
+        document.getElementById("sumWaktuIter").textContent = formatDesimal(t.waktuIteratifUs, 2) + " \u00B5s";
+        document.getElementById("sumOpIter").textContent = "Operasi: " + formatAngka(t.operasiIteratif);
+      } else {
+        document.getElementById("sumWaktuIter").textContent = "-";
+        document.getElementById("sumOpIter").textContent = "Tidak dijalankan";
+      }
+
+      if (t.rekursifDijalankan) {
+        document.getElementById("sumWaktuRek").textContent = formatDesimal(t.waktuRekursifUs, 2) + " \u00B5s";
+        document.getElementById("sumOpRek").textContent =
+          "Operasi: " + formatAngka(t.operasiRekursif) + " (" + formatAngka(t.panggilanRekursif) + " pgl)";
+      } else if (t.statusRek === "dilewati") {
+        document.getElementById("sumWaktuRek").textContent = "Dilewati";
+        document.getElementById("sumOpRek").textContent = "Melebihi batas n, m \u2264 15";
+      } else {
+        document.getElementById("sumWaktuRek").textContent = "-";
+        document.getElementById("sumOpRek").textContent = "Tidak dijalankan";
+      }
+    }
+
+    function gambarUlangGrafik() {
+      if (dataTitikTerakhir.length === 0) return;
+
+      const logWaktu = document.getElementById("chkLogWaktu").checked;
+      const logOperasi = document.getElementById("chkLogOperasi").checked;
+
+      gambarSatuGrafik(
+        "chartWaktu",
+        dataTitikTerakhir,
+        (d) => (d.iteratifDijalankan ? Math.max(0.05, d.waktuIteratifUs) : null),
+        (d) => (d.rekursifDijalankan ? Math.max(0.05, d.waktuRekursifUs) : null),
+        logWaktu,
+        stateGrafikWaktu
+      );
+
+      gambarSatuGrafik(
+        "chartOperasi",
+        dataTitikTerakhir,
+        (d) => (d.iteratifDijalankan ? d.operasiIteratif : null),
+        (d) => (d.rekursifDijalankan ? d.operasiRekursif : null),
+        logOperasi,
+        stateGrafikOperasi
+      );
+    }
+
+    function gambarSatuGrafik(canvasId, daftar, getValIter, getValRek, isLog, stateOut) {
+      const canvas = document.getElementById(canvasId);
+      const box = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = box.getBoundingClientRect();
+      const w = Math.max(10, Math.floor(rect.width || box.clientWidth));
+      const h = Math.max(10, Math.floor(rect.height || box.clientHeight));
+
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padLeft = 56;
+      const padRight = 24;
+      const padTop = 16;
+      const padBottom = 30;
+      const plotW = Math.max(10, w - padLeft - padRight);
+      const plotH = Math.max(10, h - padTop - padBottom);
+
+      const valsIter = daftar.map(getValIter);
+      const valsRek = daftar.map(getValRek);
+
+      const semuaPositif = [];
+      valsIter.forEach((v) => { if (v !== null && v > 0) semuaPositif.push(v); });
+      valsRek.forEach((v) => { if (v !== null && v > 0) semuaPositif.push(v); });
+
+      if (semuaPositif.length === 0) {
+        ctx.fillStyle = "#6B5648";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Tidak ada data titik untuk ditampilkan.", w / 2, h / 2);
+        stateOut.points = [];
+        return;
+      }
+
+      let yMin, yMax;
+      if (isLog) {
+        const minRaw = Math.min(...semuaPositif);
+        const maxRaw = Math.max(...semuaPositif);
+        yMin = Math.pow(10, Math.floor(Math.log10(minRaw)));
+        yMax = Math.pow(10, Math.ceil(Math.log10(maxRaw)));
+        if (yMin === yMax) yMax = yMin * 10;
+      } else {
+        yMin = 0;
+        const maxRaw = Math.max(...semuaPositif);
+        yMax = maxRaw * 1.12;
+        if (yMax <= 0) yMax = 1;
+      }
+
+      function mapY(val) {
+        if (isLog) {
+          const safeVal = Math.max(yMin, val);
+          const ratio = (Math.log10(safeVal) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin));
+          return padTop + plotH - ratio * plotH;
+        }
+        const ratio = (val - yMin) / (yMax - yMin);
+        return padTop + plotH - ratio * plotH;
+      }
+
+      function mapX(idx) {
+        if (daftar.length === 1) return padLeft + plotW / 2;
+        return padLeft + (idx / (daftar.length - 1)) * plotW;
+      }
+
+      ctx.strokeStyle = "#EFE6D6";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#6B5648";
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const ticksY = [];
+      if (isLog) {
+        const pMin = Math.round(Math.log10(yMin));
+        const pMax = Math.round(Math.log10(yMax));
+        const step = Math.max(1, Math.ceil((pMax - pMin) / 5));
+        for (let p = pMin; p <= pMax; p += step) {
+          ticksY.push(Math.pow(10, p));
+        }
+      } else {
+        for (let i = 0; i <= 4; i++) {
+          ticksY.push((yMax * i) / 4);
+        }
+      }
+
+      ticksY.forEach((tv) => {
+        const py = mapY(tv);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+
+        let labelY;
+        if (tv >= 1000000) labelY = (tv / 1000000).toFixed(1) + "jt";
+        else if (tv >= 1000) labelY = (tv / 1000).toFixed(tv >= 10000 ? 0 : 1) + "rb";
+        else if (tv >= 1 || tv === 0) labelY = Number(tv.toFixed(1)).toString();
+        else labelY = tv.toExponential(0);
+
+        ctx.fillText(labelY, padLeft - 7, py);
+      });
+
+      ctx.strokeStyle = "#E3D5BC";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop);
+      ctx.lineTo(padLeft, padTop + plotH);
+      ctx.lineTo(padLeft + plotW, padTop + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#6B5648";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const maxLabels = Math.min(daftar.length, 7);
+      const stepX = Math.max(1, Math.ceil(daftar.length / maxLabels));
+      for (let i = 0; i < daftar.length; i += stepX) {
+        const px = mapX(i);
+        ctx.fillText("n=" + daftar[i].ukuranN, px, padTop + plotH + 7);
+      }
+      if ((daftar.length - 1) % stepX !== 0 && daftar.length > 1) {
+        ctx.fillText("n=" + daftar[daftar.length - 1].ukuranN, mapX(daftar.length - 1), padTop + plotH + 7);
+      }
+
+      // Garis Rekursif: Emas-Cokelat (#B7791F) putus-putus + kotak
+      ctx.save();
+      ctx.strokeStyle = "#B7791F";
+      ctx.fillStyle = "#B7791F";
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let startedRek = false;
+      valsRek.forEach((v, idx) => {
+        if (v !== null) {
+          const px = mapX(idx);
+          const py = mapY(v);
+          if (!startedRek) {
+            ctx.moveTo(px, py);
+            startedRek = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      valsRek.forEach((v, idx) => {
+        if (v !== null) {
+          const px = mapX(idx);
+          const py = mapY(v);
+          ctx.fillRect(px - 4, py - 4, 8, 8);
+        }
+      });
+      ctx.restore();
+
+      // Garis Iteratif: Marun (#7A1E2B) penuh + bulat
+      ctx.save();
+      ctx.strokeStyle = "#7A1E2B";
+      ctx.fillStyle = "#7A1E2B";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let startedIter = false;
+      valsIter.forEach((v, idx) => {
+        if (v !== null) {
+          const px = mapX(idx);
+          const py = mapY(v);
+          if (!startedIter) {
+            ctx.moveTo(px, py);
+            startedIter = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+      });
+      ctx.stroke();
+      valsIter.forEach((v, idx) => {
+        if (v !== null) {
+          const px = mapX(idx);
+          const py = mapY(v);
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+
+      stateOut.points = daftar.map((d, idx) => ({
+        x: mapX(idx),
+        valIter: valsIter[idx],
+        valRek: valsRek[idx],
+        data: d
+      }));
+    }
+
+    function pasangEventHoverGrafik(canvasId, tipId, stateObj, isWaktu) {
+      const canvas = document.getElementById(canvasId);
+      const tip = document.getElementById(tipId);
+
+      canvas.addEventListener("mousemove", function (e) {
+        if (!stateObj.points || stateObj.points.length === 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+
+        let terdekat = null;
+        let jarakMin = Infinity;
+        stateObj.points.forEach((pt) => {
+          const dist = Math.abs(pt.x - mx);
+          if (dist < jarakMin) {
+            jarakMin = dist;
+            terdekat = pt;
+          }
+        });
+
+        if (!terdekat || jarakMin > 36) {
+          tip.style.display = "none";
+          return;
+        }
+
+        const d = terdekat.data;
+        const satuan = isWaktu ? " \u00B5s" : " op";
+        const teksIter = terdekat.valIter !== null
+          ? (isWaktu ? formatDesimal(d.waktuIteratifUs, 2) : formatAngka(d.operasiIteratif)) + satuan
+          : "-";
+        const teksRek = terdekat.valRek !== null
+          ? (isWaktu ? formatDesimal(d.waktuRekursifUs, 2) : formatAngka(d.operasiRekursif)) + satuan
+          : (d.statusRek === "dilewati" ? "dilewati" : "-");
+
+        tip.innerHTML =
+          "<strong>n = " + d.ukuranN + ", m = " + d.ukuranM + "</strong><br>" +
+          "Iteratif: " + teksIter + "<br>" +
+          "Rekursif: " + teksRek;
+
+        tip.style.display = "block";
+        const tipW = tip.offsetWidth;
+        const posX = Math.min(rect.width - tipW - 8, Math.max(8, terdekat.x - tipW / 2));
+        tip.style.left = posX + "px";
+        tip.style.top = "8px";
+      });
+
+      canvas.addEventListener("mouseleave", function () {
+        tip.style.display = "none";
+      });
+    }
+
+    function renderTabelHasil(daftar) {
+      const tbody = document.getElementById("tbodyHasil");
+      tbody.innerHTML = "";
+
+      daftar.forEach(function (d) {
+        const tr = document.createElement("tr");
+
+        const teksLCS = d.adaLCS ? formatAngka(d.panjangLCS) : "-";
+        const teksMirip = d.adaLCS ? formatDesimal(d.persenMirip, 2) + "%" : "-";
+        const teksMutasi = d.adaLCS ? formatAngka(d.jarakMutasi) : "-";
+
+        let teksIter = "-";
+        if (d.iteratifDijalankan) {
+          teksIter = formatAngka(d.operasiIteratif) + " op (" + formatDesimal(d.waktuIteratifUs, 2) + " \u00B5s)";
+        }
+
+        let teksRek = "-";
+        if (d.rekursifDijalankan) {
+          teksRek = formatAngka(d.operasiRekursif) + " op (" + formatDesimal(d.waktuRekursifUs, 2) + " \u00B5s)";
+        } else if (d.statusRek === "dilewati") {
+          teksRek = '<span class="badge-skip">dilewati</span>';
+        }
+
+        let badgeCek = "-";
+        if (d.cekSama === "Sama") {
+          badgeCek = '<span class="badge-sama">Sama</span>';
+        } else if (d.cekSama === "BEDA") {
+          badgeCek = '<span class="badge-beda">BEDA</span>';
+        }
+
+        tr.innerHTML =
+          '<td class="center">' + formatAngka(d.ukuranN) + "</td>" +
+          '<td class="center">' + formatAngka(d.ukuranM) + "</td>" +
+          "<td>" + teksLCS + "</td>" +
+          "<td>" + teksMirip + "</td>" +
+          "<td>" + teksMutasi + "</td>" +
+          "<td>" + teksIter + "</td>" +
+          "<td>" + teksRek + "</td>" +
+          '<td class="center">' + badgeCek + "</td>";
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function muatPenjajaran() {
+      const pasangan = document.getElementById("pasangan").value;
+      const s1Manual = document.getElementById("s1Manual").value;
+      const s2Manual = document.getElementById("s2Manual").value;
+      const kVal = document.getElementById("inputK").value.trim() || "100";
+
+      const body = new URLSearchParams();
+      body.append("modeInput", modeInputSaatIni);
+      body.append("pasangan", pasangan);
+      body.append("s1Manual", s1Manual);
+      body.append("s2Manual", s2Manual);
+      body.append("k", kVal);
+
+      try {
+        const res = await fetch("/penjajaran", {
+          method: "POST",
+          body: body
+        });
+        const data = await res.json();
+        if (!data.berhasil) {
+          setStatus(data.pesanError, true);
+          return;
+        }
+        dataPenjajaranTerakhir = data;
+        renderPenjajaranHorizontal();
+      } catch (err) {
+        setStatus("Gagal memuat data penjajaran: " + err.message, true);
+      }
+    }
+
+    function ubahModePenjajaran(mode) {
+      modePenjajaranSaatIni = mode;
+      document.getElementById("btnModePosisi").classList.toggle("active", mode === "posisi");
+      document.getElementById("btnModeLCS").classList.toggle("active", mode === "lcs");
+      renderPenjajaranHorizontal();
+    }
+
+    function renderPenjajaranHorizontal() {
+      const data = dataPenjajaranTerakhir;
+      if (!data) return;
+
+      const statEl = document.getElementById("teksStatPenjajaran");
+      const noteEl = document.getElementById("catatanPenjajaran");
+      const gridEl = document.getElementById("gridPenjajaran");
+
+      let atas = "", tengah = "", bawah = "";
+
+      if (modePenjajaranSaatIni === "posisi") {
+        atas = data.atasPosisi;
+        tengah = data.tengahPosisi;
+        bawah = data.bawahPosisi;
+        statEl.innerHTML =
+          "Cocok sejajar: <strong>" + data.cocokPosisi + " dari " + data.panjangK +
+          " (" + formatDesimal(data.persenPosisi, 2) + "%)</strong>";
+        noteEl.textContent =
+          "Catatan: Penjajaran ini membandingkan huruf pada posisi indeks yang sama (1..K), BERBEDA dari LCS yang mengizinkan celah/gap.";
+      } else {
+        atas = data.atasLCS;
+        tengah = data.tengahLCS;
+        bawah = data.bawahLCS;
+        statEl.innerHTML =
+          "Anggota LCS: <strong>" + data.panjangLCS + " basa dari " + data.panjangK +
+          " karakter pertama (" + formatDesimal(data.persenLCS, 2) + "%)</strong>";
+        noteEl.textContent =
+          "Catatan: Mode Anggota LCS menampilkan hasil backtracking tabel Dynamic Programming dengan tanda '-' sebagai pergeseran celah (gap).";
+      }
+
+      const panjangKolom = atas.length;
+
+      let htmlRuler = "";
+      let htmlAtas = "";
+      let htmlTengah = "";
+      let htmlBawah = "";
+
+      for (let i = 0; i < panjangKolom; i++) {
+        const pos = i + 1;
+        const labelAngka = (pos === 1 || pos % 10 === 0) ? String(pos) : "&middot;";
+        htmlRuler += '<span class="cell ruler-tick">' + labelAngka + "</span>";
+
+        const cocok = (tengah[i] === "|");
+        const kelasHuruf = cocok ? "cell match" : "cell mismatch";
+
+        htmlAtas += '<span class="' + kelasHuruf + '">' + atas[i] + "</span>";
+        htmlTengah += '<span class="cell ' + (cocok ? "pipe" : "") + '">' + (cocok ? "|" : "&nbsp;") + "</span>";
+        htmlBawah += '<span class="' + kelasHuruf + '">' + bawah[i] + "</span>";
+      }
+
+      gridEl.innerHTML =
+        '<div class="sticky-col ruler-label">Posisi</div>' +
+        '<div class="track-row ruler-row">' + htmlRuler + "</div>" +
+
+        '<div class="sticky-col">' + data.labelS1 + "</div>" +
+        '<div class="track-row">' + htmlAtas + "</div>" +
+
+        '<div class="sticky-col ruler-label">Cocok</div>' +
+        '<div class="track-row">' + htmlTengah + "</div>" +
+
+        '<div class="sticky-col">' + data.labelS2 + "</div>" +
+        '<div class="track-row">' + htmlBawah + "</div>";
+
+      const viewport = document.getElementById("alignViewport");
+      if (viewport) {
+        viewport.scrollLeft = 0;
+      }
+      requestAnimationFrame(perbaruiRentangSlideBar);
+    }
+
+    function perbaruiRentangSlideBar() {
+      const viewport = document.getElementById("alignViewport");
+      const slider = document.getElementById("alignSlideBar");
+      const info = document.getElementById("alignSlideInfo");
+      if (!viewport || !slider || !info || !dataPenjajaranTerakhir) return;
+
+      const totalKolom = (modePenjajaranSaatIni === "posisi")
+        ? dataPenjajaranTerakhir.atasPosisi.length
+        : dataPenjajaranTerakhir.atasLCS.length;
+
+      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      slider.max = String(maxScroll);
+      slider.value = String(Math.round(viewport.scrollLeft));
+      slider.disabled = (maxScroll === 0);
+
+      const stickyEl = viewport.querySelector(".sticky-col");
+      const lebarSticky = stickyEl ? stickyEl.offsetWidth : 90;
+      const lebarAreaKarakter = Math.max(16, viewport.clientWidth - lebarSticky - 20);
+      const kolomTerlihat = Math.max(1, Math.min(totalKolom, Math.floor(lebarAreaKarakter / 16)));
+      const kolomAwal = Math.min(totalKolom, Math.floor(viewport.scrollLeft / 16) + 1);
+      const kolomAkhir = Math.min(totalKolom, kolomAwal + kolomTerlihat - 1);
+
+      info.textContent = "Kolom " + kolomAwal + "\u2013" + kolomAkhir + " dari " + totalKolom;
+    }
+
+    function geserTabelDariSlider(nilaiScroll) {
+      const viewport = document.getElementById("alignViewport");
+      if (!viewport) return;
+      viewport.scrollLeft = Number(nilaiScroll);
+      perbaruiRentangSlideBar();
+    }
+
+    function langkahSlider(deltaPx) {
+      const viewport = document.getElementById("alignViewport");
+      if (!viewport) return;
+      viewport.scrollLeft += deltaPx;
+      perbaruiRentangSlideBar();
+    }
+
+    function sinkronSliderDariScroll() {
+      perbaruiRentangSlideBar();
+    }
+  </script>
+</body>
+</html>
