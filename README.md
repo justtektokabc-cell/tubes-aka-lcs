@@ -20,5 +20,11 @@ Proyek Tugas Besar mata kuliah **Analisis Kompleksitas Algoritma (AKA)** untuk i
 1. Pastikan Go sudah terinstal di komputer.
 2. Clone repository ini lalu masuk ke folder proyek:
    ```bash
-   git clone [https://github.com/USERNAME/tubes-aka-lcs.git](https://github.com/USERNAME/tubes-aka-lcs.git)
+   git clone https://github.com/justtektokabc-cell/tubes-aka-lcs.git
    cd tubes-aka-lcs
+   ```
+3. Jalankan program:
+   ```bash
+   go run .
+   ```
+4. Buka alamat lokal yang ditampilkan di terminal pada browser.
