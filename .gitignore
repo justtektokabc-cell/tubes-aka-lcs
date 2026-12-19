@@ -29,6 +29,15 @@ go.work.sum
 # env file
 .env
 
+# File sampah sistem operasi (Windows / macOS)
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Catatan draft lokal / laporan sementara (opsional, sesuaikan)
+*.pdf
+*.docx
+
 # Editor/IDE
-# .idea/
-# .vscode/
+.idea/
+.vscode/
